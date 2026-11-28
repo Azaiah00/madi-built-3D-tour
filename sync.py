@@ -49,14 +49,14 @@ head=f'''<title>Madi Built Plan Spotlight — Walkable 3D Tour (Concept)</title>
 <meta property="og:title" content="Walk the Plan Spotlight home in 3D">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{URL}/">
-<meta property="og:image" content="{URL}/og-cover.jpg">
+<meta property="og:image" content="{URL}/og-house.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Plan Spotlight two-story farmhouse with white brick, board-and-batten and a covered front porch">
+<meta property="og:image:alt" content="The Plan Spotlight farmhouse in autumn, with white brick, a covered porch, and an invitation to walk it in 3D">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Walk the Plan Spotlight home in 3D">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{URL}/og-cover.jpg">
+<meta name="twitter:image" content="{URL}/og-house.jpg">
 <link rel="modulepreload" href="js/tour.js">'''
 top=top.replace(old_head,head)
 a='<div id="load">Loading the home…</div>'

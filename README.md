@@ -13,7 +13,7 @@ dollhouse view, take the guided tour, and slide from midday to night.
 | `public/js/tour.js` | The 3D app, bundled and minified (built from `source/app.mjs`). |
 | `public/js/plan.js` | The floor plan data: walls, doors, windows, lights. |
 | `public/assets/` | Models (`.glb`), textures, skies and baked lighting. |
-| `public/og-cover.jpg` | The 1200x630 picture that shows when the link is shared. |
+| `public/og-house.jpg` | The 1200x630 picture that shows when the link is shared. |
 | `source/app.mjs` | The readable source of the 3D app. Edit this, not `tour.js`. |
 | `netlify.toml` | Netlify build and header settings. |
 
