@@ -24,7 +24,8 @@ const setLoad=t=>{const e=$('load');if(e)e.textContent=t;};
 /* ---------------- renderer ---------------- */
 const canvas=$('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-let DPR=Math.min(devicePixelRatio||1, isTouch?1.5:1.75);
+const LITE=!!window.__lite;
+let DPR=Math.min(devicePixelRatio||1, LITE?1:(isTouch?1.5:1.75));
 renderer.setPixelRatio(DPR);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.AgXToneMapping; renderer.toneMappingExposure=1.0;
@@ -850,7 +851,7 @@ function volSample(X,Y,Z){const i=Math.max(0,Math.min(V.nx-1,Math.floor((X-VU.uV
 
 /* ---------------- sun + time of day ---------------- */
 const sun=new THREE.DirectionalLight('#fff4e2',3.2);sun.castShadow=true;
-const SM=isTouch?2048:4096;sun.shadow.mapSize.set(SM,SM);const sc=sun.shadow.camera;sc.left=-15;sc.right=15;sc.top=15;sc.bottom=-15;sc.near=2;sc.far=140;
+const SM=LITE?1024:(isTouch?2048:4096);sun.shadow.mapSize.set(SM,SM);const sc=sun.shadow.camera;sc.left=-15;sc.right=15;sc.top=15;sc.bottom=-15;sc.near=2;sc.far=140;
 sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;scene.add(sun,sun.target);
 const TUNE={sky:13,lamp:1.5,expK:2.5,expB:0.45,expMin:0.8,expMax:2.3,extExp:0.82,dollExp:0.95,bounce:0.05,bloom:0.16};
 const KEY=[ // t, sun colour, sun I, sky tint, sky exp, night mix, env, window-light colour, window-light scale, lamps, label
@@ -911,7 +912,7 @@ function blocked(x,y,l){if(solidPt(x,y,l))return true;for(const r of RING)if(sol
 let composer=null,aoPass=null,bloom=null,useAO=true;
 function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(DPR);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?78:66;camera.updateProjectionMatrix();
   if(composer){composer.setPixelRatio(DPR);composer.setSize(w,h);}invalidate();}
-try{
+if(!LITE)try{
   const {N8AOPass}=await import('n8ao');
   composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidth*DPR,innerHeight*DPR,{type:THREE.HalfFloatType}));
   aoPass=new N8AOPass(scene,camera,innerWidth,innerHeight);
@@ -1014,7 +1015,8 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('mousemove',e=>{if(!locked||mode!=='walk')return;P.yaw-=e.movementX*0.0024;P.pitch=Math.max(-1.1,Math.min(1.1,P.pitch-e.movementY*0.0022));invalidate();});
 /* game controllers: left stick move, right stick look, LB/RB or Y switch floors */
 let padBtnPrev=false;
-function pollPad(){const gps=navigator.getGamepads?navigator.getGamepads():[];let g=null;for(const q of gps)if(q&&q.connected){g=q;break;}
+function pads(){try{return navigator.getGamepads?[...navigator.getGamepads()]:[];}catch(e){return [];}}
+function pollPad(){const gps=pads();let g=null;for(const q of gps)if(q&&q.connected){g=q;break;}
   if(!g){padMove={x:0,y:0};padLook={x:0,y:0};return false;}
   const dz=v=>Math.abs(v)<0.14?0:(v-Math.sign(v)*0.14)/0.86;
   padMove={x:dz(g.axes[0]||0),y:dz(g.axes[1]||0)};padLook={x:dz(g.axes[2]||0),y:dz(g.axes[3]||0)};
@@ -1055,6 +1057,8 @@ $('mWalk').onclick=()=>setMode('walk');$('mDoll').onclick=()=>setMode('doll');$(
 for(const b of document.querySelectorAll('#dollSeg button'))b.onclick=()=>{const v=b.dataset.v;setDollView(v==='ext'?'ext':+v);startFly(null,1.0);};
 $('tod').addEventListener('input',e=>setTime(e.target.value/100));
 $('styleBtn').onclick=()=>applyStyle((styleIdx+1)%STYLES.length);
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__tourTrouble&&window.__tourTrouble('lost');});
+window.__tourReady=true;
 function begin(m){$('welcome').classList.add('hide');mode='x';if(m==='tour')setMode('tour');else{setMode('walk');startFly(null,1.6);
   $('hint').textContent=HAS_TOUCH?'':'W A S D to walk · drag to look · Shift to run';$('help').classList.remove('gone');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,7000);}}
 $('goTour').onclick=()=>begin('tour');$('goWalk').onclick=()=>begin('walk');
@@ -1075,7 +1079,7 @@ function frame(now){
   if(intro&&!$('welcome').classList.contains('hide')){orbit.th+=dt*0.045;const o=orbitPose();camera.position.copy(o.pos);camera.quaternion.copy(o.quat);active=true;}
   else{if(intro){intro=false;$('map').style.opacity=mode==='doll'?0:1;}
     if(mode==='tour'&&tour.active){tourStep(dt);active=true;}else if(mode==='walk'){if(walkStep(dt))active=true;}
-    if(navigator.getGamepads&&[...navigator.getGamepads()].some(g=>g&&g.connected))active=true;
+    if(pads().some(g=>g&&g.connected))active=true;
     if(mode!=='doll'){updateLevel();const g=EYE+floorH(P.x,P.y,P.level);if(Math.abs(P.h-g)>0.001){P.h+=(g-P.h)*Math.min(1,dt*(inStair(P.x,P.y)?14:8));active=true;}}
     const goal=mode==='doll'?orbitPose():walkPose();
     if(fly){fly.t+=dt/fly.dur;const k=fly.t>=1?1:fly.t*fly.t*(3-2*fly.t);camera.position.lerpVectors(fly.p0,goal.pos,k);camera.quaternion.slerpQuaternions(fly.q0,goal.quat,k);if(fly.t>=1)fly=null;active=true;}

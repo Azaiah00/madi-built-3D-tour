@@ -70,9 +70,56 @@ plan=open(DEV+'src/plan.js').read()
 tail='''<noscript><div style="position:fixed;inset:0;display:grid;place-items:center;background:#14110f;color:#eee;font:16px system-ui;padding:24px;text-align:center">This 3D tour needs JavaScript turned on.</div></noscript>
 <script src="js/plan.js"></script>
 <script>
-window.addEventListener("error",e=>{const l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load on this device ("+(e.message||"error")+")."});
-window.addEventListener("unhandledrejection",e=>{const l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load ("+((e.reason&&e.reason.message)||"error")+").";console.error(e.reason)});
-if(!window.WebGLRenderingContext){document.getElementById("load").textContent="This device's browser does not support 3D. Try Chrome or Safari.";}
+/* Links opened inside Instagram, Facebook, Messenger, TikTok, Snapchat, LinkedIn and other
+   apps load in that app's built-in browser, which has less memory for 3D. Those visitors get
+   a lighter version of the tour plus a one-tap way out to Safari or Chrome. */
+(function(){
+  var ua=navigator.userAgent||"",url=location.origin+"/";
+  var apps=[["Instagram",/Instagram/i],["Facebook",/FBAN|FBAV|FB_IAB|FBIOS|FBSS/i],["Messenger",/Messenger|MessengerForiOS/i],
+    ["TikTok",/musical_ly|Bytedance|TikTok/i],["Snapchat",/Snapchat/i],["LinkedIn",/LinkedInApp/i],["Pinterest",/Pinterest/i],
+    ["X",/Twitter/i],["Threads",/Barcelona/i],["LINE",/\bLine\//i]];
+  var app=null;for(var i=0;i<apps.length;i++)if(apps[i][1].test(ua)){app=apps[i][0];break;}
+  var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),android=/Android/i.test(ua);
+  if(!app&&android&&/; wv\)/.test(ua))app="this app";
+  window.__inApp=app;
+  window.__lite=!!app||(navigator.deviceMemory&&navigator.deviceMemory<=3);
+  var shown=false;
+  function show(msg){
+    var box=document.getElementById("iab");if(!box)return;
+    document.getElementById("iabMsg").textContent=msg;
+    var open=document.getElementById("iabOpen"),help=document.getElementById("iabHelp");
+    if(android){open.href="intent://"+location.host+"/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(url)+";end";open.textContent="Open in Chrome";
+      help.textContent="Or tap the three-dot menu at the top and choose Open in browser.";}
+    else if(ios){open.href="x-safari-"+url;open.textContent="Open in Safari";
+      help.textContent="If nothing happens, tap the three-dot or share button and choose Open in Safari (or Open in browser).";}
+    else{open.style.display="none";help.textContent="";}
+    box.hidden=false;shown=true;
+  }
+  window.__tourTrouble=function(why){
+    if(why==="lost")show("Your phone ran low on memory for the 3D tour. Open it in your browser for the full walk-through.");
+    else if(why==="slow")show("Still loading? This app's built-in browser can struggle with 3D. Open it in your phone's browser instead.");
+    else show("This browser couldn't load the 3D tour. Open it in Safari or Chrome to walk through the home.");
+    var l=document.getElementById("load");if(l&&why!=="slow")l.textContent="";
+  };
+  document.addEventListener("DOMContentLoaded",function(){
+    var c=document.getElementById("iabCopy");
+    if(c)c.onclick=function(){
+      function done(){c.textContent="Copied. Paste it in Safari or Chrome";}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,function(){window.prompt("Copy this link:",url);});
+      else window.prompt("Copy this link:",url);
+    };
+    if(app)show("You're viewing this inside "+(app==="this app"?"an app's":app+"'s")+" built-in browser. The tour will load here, but it runs best in "+(ios?"Safari":"Chrome")+".");
+    if(!window.WebGLRenderingContext)window.__tourTrouble("no3d");
+  });
+  setTimeout(function(){if(!window.__tourReady)window.__tourTrouble("slow");},25000);
+  window.addEventListener("error",function(e){
+    if(e&&e.target&&e.target!==window)return;
+    var l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load here ("+(e.message||"error")+").";
+    if(!window.__tourReady)window.__tourTrouble("error");});
+  window.addEventListener("unhandledrejection",function(e){
+    var l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load here ("+((e.reason&&e.reason.message)||"error")+").";
+    if(!window.__tourReady)window.__tourTrouble("error");});
+})();
 </script>
 <script type="module" src="js/tour.js"></script>
 </body>

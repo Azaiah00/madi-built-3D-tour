@@ -35,7 +35,7 @@
     location.replace('https://madibuilt-3d-tour.netlify.app/' + location.search + location.hash);
   }
 </script>
-<link rel="modulepreload" href="js/tour.js?v=7191030f0d">
+<link rel="modulepreload" href="js/tour.js?v=0fa7c86c4c">
 <style>
   :root{--ink:#15171a;--panel:rgba(18,20,23,.78);--line:rgba(255,255,255,.14);--text:#f4f1ea;--mute:#b9b4a8;--accent:#f08a4b;}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -120,6 +120,11 @@
   body.locked #lockBtn{border-color:#f08a4b;color:#f08a4b}
   body.locked::after{content:"";position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.35);z-index:7;pointer-events:none}
   @media (min-width:760px){ .stick{bottom:40px} #joy{left:28px} #joyL{right:28px} }
+  #iab{margin:0 0 16px;padding:14px 14px 10px;border-radius:14px;background:rgba(240,138,75,.12);border:1px solid rgba(240,138,75,.45);text-align:center}
+  #iab p{margin:0 0 10px;font-size:14px;line-height:1.4;color:#f4f1ea}
+  #iab .iabRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  #iab .btn{margin:0;flex:1 1 140px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  #iab .iabHelp{font-size:12px;color:rgba(244,241,234,.7);margin:10px 0 0}
   #load{font-size:12px;color:var(--mute);margin-top:10px;min-height:16px}
   .btn:disabled{opacity:.45;cursor:default}
   .credits{font-size:9.5px;color:#7f7a70;margin-top:8px;line-height:1.45}
@@ -157,6 +162,11 @@
   <div class="row"><label id="todLabel">Midday</label><input id="tod" type="range" min="0" max="100" value="30" aria-label="Time of day"><button id="styleBtn"><i id="styleName">Modern Farmhouse</i></button></div>
 </div>
 <div class="ov" id="welcome"><div class="card">
+  <div id="iab" hidden>
+    <p id="iabMsg">For the smoothest 3D walk-through, open this in your phone's browser.</p>
+    <div class="iabRow"><a id="iabOpen" class="btn p" href="#">Open in browser</a><button id="iabCopy" class="btn s" type="button">Copy link</button></div>
+    <p id="iabHelp" class="iabHelp"></p>
+  </div>
   <div class="eyebrow">Walkable 3D home tour · Concept</div>
   <h1 class="serif">Your Plan Spotlight, walkable</h1>
   <div class="spec">Two-story · 3 bedrooms · 2.5 baths · 2-car garage<br>Walk both levels, day or night</div>
@@ -179,10 +189,57 @@
 <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;background:#14110f;color:#eee;font:16px system-ui;padding:24px;text-align:center">This 3D tour needs JavaScript turned on.</div></noscript>
 <script src="js/plan.js?v=29fc38f2ef"></script>
 <script>
-window.addEventListener("error",e=>{const l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load on this device ("+(e.message||"error")+")."});
-window.addEventListener("unhandledrejection",e=>{const l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load ("+((e.reason&&e.reason.message)||"error")+").";console.error(e.reason)});
-if(!window.WebGLRenderingContext){document.getElementById("load").textContent="This device's browser does not support 3D. Try Chrome or Safari.";}
+/* Links opened inside Instagram, Facebook, Messenger, TikTok, Snapchat, LinkedIn and other
+   apps load in that app's built-in browser, which has less memory for 3D. Those visitors get
+   a lighter version of the tour plus a one-tap way out to Safari or Chrome. */
+(function(){
+  var ua=navigator.userAgent||"",url=location.origin+"/";
+  var apps=[["Instagram",/Instagram/i],["Facebook",/FBAN|FBAV|FB_IAB|FBIOS|FBSS/i],["Messenger",/Messenger|MessengerForiOS/i],
+    ["TikTok",/musical_ly|Bytedance|TikTok/i],["Snapchat",/Snapchat/i],["LinkedIn",/LinkedInApp/i],["Pinterest",/Pinterest/i],
+    ["X",/Twitter/i],["Threads",/Barcelona/i],["LINE",/Line\//i]];
+  var app=null;for(var i=0;i<apps.length;i++)if(apps[i][1].test(ua)){app=apps[i][0];break;}
+  var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),android=/Android/i.test(ua);
+  if(!app&&android&&/; wv\)/.test(ua))app="this app";
+  window.__inApp=app;
+  window.__lite=!!app||(navigator.deviceMemory&&navigator.deviceMemory<=3);
+  var shown=false;
+  function show(msg){
+    var box=document.getElementById("iab");if(!box)return;
+    document.getElementById("iabMsg").textContent=msg;
+    var open=document.getElementById("iabOpen"),help=document.getElementById("iabHelp");
+    if(android){open.href="intent://"+location.host+"/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(url)+";end";open.textContent="Open in Chrome";
+      help.textContent="Or tap the three-dot menu at the top and choose Open in browser.";}
+    else if(ios){open.href="x-safari-"+url;open.textContent="Open in Safari";
+      help.textContent="If nothing happens, tap the three-dot or share button and choose Open in Safari (or Open in browser).";}
+    else{open.style.display="none";help.textContent="";}
+    box.hidden=false;shown=true;
+  }
+  window.__tourTrouble=function(why){
+    if(why==="lost")show("Your phone ran low on memory for the 3D tour. Open it in your browser for the full walk-through.");
+    else if(why==="slow")show("Still loading? This app's built-in browser can struggle with 3D. Open it in your phone's browser instead.");
+    else show("This browser couldn't load the 3D tour. Open it in Safari or Chrome to walk through the home.");
+    var l=document.getElementById("load");if(l&&why!=="slow")l.textContent="";
+  };
+  document.addEventListener("DOMContentLoaded",function(){
+    var c=document.getElementById("iabCopy");
+    if(c)c.onclick=function(){
+      function done(){c.textContent="Copied. Paste it in Safari or Chrome";}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,function(){window.prompt("Copy this link:",url);});
+      else window.prompt("Copy this link:",url);
+    };
+    if(app)show("You're viewing this inside "+(app==="this app"?"an app's":app+"'s")+" built-in browser. The tour will load here, but it runs best in "+(ios?"Safari":"Chrome")+".");
+    if(!window.WebGLRenderingContext)window.__tourTrouble("no3d");
+  });
+  setTimeout(function(){if(!window.__tourReady)window.__tourTrouble("slow");},25000);
+  window.addEventListener("error",function(e){
+    if(e&&e.target&&e.target!==window)return;
+    var l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load here ("+(e.message||"error")+").";
+    if(!window.__tourReady)window.__tourTrouble("error");});
+  window.addEventListener("unhandledrejection",function(e){
+    var l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load here ("+((e.reason&&e.reason.message)||"error")+").";
+    if(!window.__tourReady)window.__tourTrouble("error");});
+})();
 </script>
-<script type="module" src="js/tour.js?v=7191030f0d"></script>
+<script type="module" src="js/tour.js?v=0fa7c86c4c"></script>
 </body>
 </html>
