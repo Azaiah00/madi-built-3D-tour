@@ -49,14 +49,14 @@ head=f'''<title>Madi Built Plan Spotlight — Walkable 3D Tour (Concept)</title>
 <meta property="og:title" content="Walk the Plan Spotlight home in 3D">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{URL}/">
-<meta property="og:image" content="{URL}/og-house.jpg">
+<meta property="og:image" content="{URL}/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Plan Spotlight farmhouse in autumn, with white brick, a covered porch, and an invitation to walk it in 3D">
+<meta property="og:image:alt" content="The Plan Spotlight two-story farmhouse with white brick, board-and-batten and a covered front porch">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Walk the Plan Spotlight home in 3D">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{URL}/og-house.jpg">
+<meta name="twitter:image" content="{URL}/og-cover.jpg">
 <link rel="modulepreload" href="js/tour.js">'''
 top=top.replace(old_head,head)
 a='<div id="load">Loading the home…</div>'
@@ -78,5 +78,25 @@ if(!window.WebGLRenderingContext){document.getElementById("load").textContent="T
 </body>
 </html>
 '''
-open('public/index.html','w').write(top+tail)
+page=top+tail
+# preview card + canonical address (keep these when re-syncing)
+page=page.replace(URL+'/og-cover.jpg',URL+'/og-card.jpg')
+page=page.replace('<meta property="og:image:width" content="1200">','<meta property="og:image:secure_url" content="'+URL+'/og-card.jpg">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">')
+page=page.replace('content="The Plan Spotlight two-story farmhouse with white brick, board-and-batten and a covered front porch"','content="The Plan Spotlight farmhouse in autumn with the words Walk this home in 3D and a Tap to walk through button"')
+extra='''
+<!-- The one official address for this tour. Apps that make link previews use it. -->
+<link rel="canonical" href="https://madibuilt-3d-tour.netlify.app/">
+<script>
+  // Netlify also gives every deploy its own long address, like
+  // "6745ab12--madibuilt-3d-tour.netlify.app". If someone opens one of
+  // those, send them to the main address so everyone sees the live tour.
+  // Localhost is left alone, so "npm run dev" still works.
+  if (location.hostname.endsWith('--madibuilt-3d-tour.netlify.app')) {
+    location.replace('https://madibuilt-3d-tour.netlify.app/' + location.search + location.hash);
+  }
+</script>'''
+k=page.index('<meta name="twitter:image"'); k=page.index('\n',k)
+page=page[:k]+extra+page[k:]
+assert page.count('og-card.jpg')==3
+open('public/index.html','w').write(page)
 print('synced')

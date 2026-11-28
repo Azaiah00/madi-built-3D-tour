@@ -14,14 +14,16 @@
 <meta property="og:title" content="Walk the Plan Spotlight home in 3D">
 <meta property="og:description" content="Walk the Madi Built Plan Spotlight home in 3D: two stories, 3 bedrooms, 2.5 baths and a 2-car garage, day or night, right on your phone.">
 <meta property="og:url" content="https://madibuilt-3d-tour.netlify.app/">
-<meta property="og:image" content="https://madibuilt-3d-tour.netlify.app/og-house.jpg">
+<meta property="og:image" content="https://madibuilt-3d-tour.netlify.app/og-card.jpg">
+<meta property="og:image:secure_url" content="https://madibuilt-3d-tour.netlify.app/og-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Plan Spotlight farmhouse in autumn, with white brick, a covered porch, and an invitation to walk it in 3D">
+<meta property="og:image:alt" content="The Plan Spotlight farmhouse in autumn with the words Walk this home in 3D and a Tap to walk through button">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Walk the Plan Spotlight home in 3D">
 <meta name="twitter:description" content="Walk the Madi Built Plan Spotlight home in 3D: two stories, 3 bedrooms, 2.5 baths and a 2-car garage, day or night, right on your phone.">
-<meta name="twitter:image" content="https://madibuilt-3d-tour.netlify.app/og-house.jpg">
+<meta name="twitter:image" content="https://madibuilt-3d-tour.netlify.app/og-card.jpg">
 <!-- The one official address for this tour. Apps that make link previews use it. -->
 <link rel="canonical" href="https://madibuilt-3d-tour.netlify.app/">
 <script>
@@ -78,9 +80,6 @@
   #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;font-size:12px;color:#fff;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:20px;
     z-index:5;transition:opacity .6s;pointer-events:none;white-space:nowrap}
   /* joystick */
-  #joy{position:fixed;left:18px;bottom:150px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);
-    z-index:5;display:none;touch-action:none}
-  #joy i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.4)}
   /* dollhouse labels */
   #labels{position:fixed;inset:0;pointer-events:none;z-index:3}
   #labels span{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#1b1d20;
@@ -98,10 +97,29 @@
   .btn.s{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.35);margin-top:9px}
   .fine{font-size:10.5px;line-height:1.5;color:#9c978b;margin-top:18px}
   #load{font-size:12px;color:var(--mute);margin-top:10px;min-height:16px}
-  @media (min-width:760px){ #map{width:150px} #cap,#hint{bottom:128px} #joy{display:none!important} }
+  @media (min-width:760px){ #map{width:150px} #cap,#hint{bottom:128px} }
   @media (max-width:759px){ #hint{bottom:268px} }
   @media (max-height:520px){ #cap{bottom:120px} .card h1{font-size:32px} }
 
+  .stick{position:fixed;bottom:150px;width:122px;height:122px;border-radius:50%;background:radial-gradient(circle,rgba(20,17,15,.28),rgba(20,17,15,.5));border:1.5px solid rgba(255,255,255,.38);
+    z-index:6;display:none;touch-action:none;-webkit-user-select:none;user-select:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:border-color .2s,background .2s}
+  .stick.on{border-color:#f08a4b;background:radial-gradient(circle,rgba(240,138,75,.18),rgba(20,17,15,.5))}
+  .stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 3px 12px rgba(0,0,0,.45);pointer-events:none}
+  .stick span{position:absolute;left:0;right:0;top:-22px;text-align:center;font:600 10px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.8);text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none}
+  #joy{left:20px} #joyL{right:20px}
+  #help{position:fixed;left:50%;top:76px;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));z-index:9;background:rgba(20,17,15,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px 10px;color:#f4f1ea;font:13px/1.45 system-ui,sans-serif;transition:opacity .35s}
+  #help.gone{opacity:0;pointer-events:none}
+  #help .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  #help .hd b{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#f08a4b}
+  #help button{background:none;border:0;color:#f4f1ea;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
+  #help p{margin:0 0 6px} #help kbd{font:600 11px/1 system-ui,sans-serif;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 6px;white-space:nowrap}
+  .t-touch{display:none} body.touch .t-touch{display:block} body.touch .t-desk{display:none}
+  #helpBtn,#lockBtn{position:fixed;z-index:6;font:600 12px/1 system-ui,sans-serif;color:#f4f1ea;background:rgba(20,17,15,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:9px 13px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #helpBtn{right:16px;top:86px} #lockBtn{right:16px;top:124px}
+  body.locked #lockBtn{border-color:#f08a4b;color:#f08a4b}
+  body.locked::after{content:"";position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.35);z-index:7;pointer-events:none}
+  @media (min-width:760px){ .stick{bottom:40px} #joy{left:28px} #joyL{right:28px} }
   #load{font-size:12px;color:var(--mute);margin-top:10px;min-height:16px}
   .btn:disabled{opacity:.45;cursor:default}
   .credits{font-size:9.5px;color:#7f7a70;margin-top:8px;line-height:1.45}
@@ -123,7 +141,14 @@
 <div id="map"><canvas id="mapc" width="230" height="204"></canvas><span id="mapLbl">Main level</span><button id="lvlBtn">Go upstairs</button></div>
 <div id="room"><b id="roomName">Exterior</b><span id="roomDim">Concept tour</span></div>
 <div id="brand">Plan Spotlight · Concept tour</div>
-<div id="joy"><i></i></div>
+<div id="joy" class="stick"><i></i><span>Move</span></div>
+<div id="joyL" class="stick"><i></i><span>Look</span></div>
+<div id="help" class="gone"><div class="hd"><b>Controls</b><button id="helpX" aria-label="Close controls">&times;</button></div>
+  <div class="t-touch"><p><kbd>Left stick</kbd> walk &middot; push further to go faster</p><p><kbd>Right stick</kbd> turn and look up or down</p><p><kbd>Drag</kbd> anywhere to look &middot; <kbd>Tap</kbd> the floor to walk there</p><p><kbd>Go upstairs</kbd> button switches floors</p></div>
+  <div class="t-desk"><p><kbd>W A S D</kbd> walk &middot; <kbd>Shift</kbd> run</p><p><kbd>Mouse look</kbd> button for game-style looking &middot; <kbd>Esc</kbd> to release</p><p><kbd>Drag</kbd> to look &middot; <kbd>Click</kbd> the floor to walk there</p><p><kbd>Q</kbd> <kbd>E</kbd> or arrows turn &middot; <kbd>F</kbd> switch floors &middot; <kbd>H</kbd> show/hide this</p><p>Game controller works too: left stick walk, right stick look, bumpers switch floors</p></div>
+</div>
+<button id="helpBtn" aria-label="Show controls">Controls</button>
+<button id="lockBtn">Mouse look</button>
 <div id="hint" style="opacity:0">Drag to look · tap the floor to walk</div>
 <div id="cap"><em id="capDim"></em><h3 class="serif" id="capTitle"></h3><p id="capText"></p></div>
 <div id="dollSeg"><button data-v="0">Main level</button><button data-v="1">Upper level</button><button data-v="ext">Exterior</button></div>
