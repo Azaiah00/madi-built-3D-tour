@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Madi Built Plan Spotlight — Walkable 3D Tour (Concept)</title>
+<meta name="description" content="Walk the Madi Built Plan Spotlight home in 3D: two stories, 3 bedrooms, 2.5 baths and a 2-car garage, day or night, right on your phone.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14110f">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Madi Built Plan Spotlight">
+<meta property="og:title" content="Walk the Plan Spotlight home in 3D">
+<meta property="og:description" content="Walk the Madi Built Plan Spotlight home in 3D: two stories, 3 bedrooms, 2.5 baths and a 2-car garage, day or night, right on your phone.">
+<meta property="og:url" content="https://madibuilt-3d-tour.netlify.app/">
+<meta property="og:image" content="https://madibuilt-3d-tour.netlify.app/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Plan Spotlight two-story farmhouse with white brick, board-and-batten and a covered front porch">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Walk the Plan Spotlight home in 3D">
+<meta name="twitter:description" content="Walk the Madi Built Plan Spotlight home in 3D: two stories, 3 bedrooms, 2.5 baths and a 2-car garage, day or night, right on your phone.">
+<meta name="twitter:image" content="https://madibuilt-3d-tour.netlify.app/og-cover.jpg">
+<link rel="modulepreload" href="js/tour.js">
+<style>
+  :root{--ink:#15171a;--panel:rgba(18,20,23,.78);--line:rgba(255,255,255,.14);--text:#f4f1ea;--mute:#b9b4a8;--accent:#f08a4b;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0e1013;color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .serif{font-family:Georgia,"Times New Roman",serif}
+  /* top */
+  #map{position:fixed;left:10px;top:10px;width:112px;border-radius:10px;background:var(--panel);border:1px solid var(--line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:6px;z-index:5}
+  #map canvas{display:block;width:100%;height:auto;touch-action:none}
+  #map small{display:block;text-align:center;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+  #room{position:fixed;right:10px;top:10px;max-width:calc(100% - 144px);padding:9px 13px;border-radius:10px;background:var(--panel);
+    border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5;text-align:right}
+  #room b{display:block;font-size:15px;font-weight:600;letter-spacing:.01em}
+  #room span{font-size:11.5px;color:var(--mute)}
+  #brand{position:fixed;right:10px;top:66px;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.62);z-index:4;text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  /* dock */
+  #dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(560px,calc(100% - 16px));padding:9px;border-radius:14px;
+    background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:6}
+  .seg{display:flex;gap:5px}
+  .seg button{flex:1;appearance:none;border:1px solid var(--line);background:transparent;color:var(--text);padding:10px 4px;border-radius:9px;
+    font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--text);color:var(--ink);border-color:var(--text)}
+  .row{display:flex;align-items:center;gap:9px;margin-top:8px}
+  .row label{font-size:11px;color:var(--mute);min-width:50px}
+  input[type=range]{flex:1;appearance:none;-webkit-appearance:none;height:26px;background:transparent;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#f6c98b,#fdf3d8 38%,#ff9a55 72%,#2b3358)}
+  input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#f6c98b,#fdf3d8 38%,#ff9a55 72%,#2b3358)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff}
+  #styleBtn{appearance:none;border:1px solid var(--line);background:transparent;color:var(--text);padding:7px 10px;border-radius:8px;font-size:11.5px;
+    cursor:pointer;white-space:nowrap;font-family:inherit}
+  #styleBtn i{font-style:normal;color:var(--accent)}
+  /* caption */
+  #cap{position:fixed;left:50%;transform:translate(-50%,8px);bottom:150px;width:min(520px,calc(100% - 24px));padding:13px 15px;border-radius:12px;
+    background:rgba(246,243,236,.96);color:#1a1c1f;z-index:6;opacity:0;transition:opacity .45s,transform .45s;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  #cap.show{opacity:1;transform:translate(-50%,0)}
+  #cap h3{margin:0 0 2px;font-size:19px;font-weight:400}
+  #cap em{font-style:normal;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#c2521d}
+  #cap p{margin:5px 0 0;font-size:13.5px;line-height:1.4;color:#3c3f44}
+  #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;font-size:12px;color:#fff;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:20px;
+    z-index:5;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+  /* joystick */
+  #joy{position:fixed;left:18px;bottom:150px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);
+    z-index:5;display:none;touch-action:none}
+  #joy i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  /* dollhouse labels */
+  #labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+  #labels span{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#1b1d20;
+    background:rgba(255,255,255,.86);padding:3px 7px;border-radius:10px;white-space:nowrap;display:none}
+  /* overlays */
+  .ov{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(180deg,rgba(10,11,13,.62),rgba(10,11,13,.86));
+    transition:opacity .5s}
+  .ov.hide{opacity:0;pointer-events:none}
+  .card{width:min(430px,100%);text-align:center}
+  .card .eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+  .card h1{font-size:44px;font-weight:400;margin:10px 0 6px;line-height:1.05}
+  .card .spec{font-size:13.5px;color:#d9d4c8;margin-bottom:22px;line-height:1.5}
+  .btn{display:block;width:100%;appearance:none;border:0;border-radius:11px;padding:15px;font-size:15.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
+  .btn.p{background:var(--text);color:var(--ink)}
+  .btn.s{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.35);margin-top:9px}
+  .fine{font-size:10.5px;line-height:1.5;color:#9c978b;margin-top:18px}
+  #load{font-size:12px;color:var(--mute);margin-top:10px;min-height:16px}
+  @media (min-width:760px){ #map{width:150px} #cap,#hint{bottom:128px} #joy{display:none!important} }
+  @media (max-width:759px){ #hint{bottom:268px} }
+  @media (max-height:520px){ #cap{bottom:120px} .card h1{font-size:32px} }
+
+  #load{font-size:12px;color:var(--mute);margin-top:10px;min-height:16px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .credits{font-size:9.5px;color:#7f7a70;margin-top:8px;line-height:1.45}
+  #map{width:124px}
+  #mapLbl{display:block;text-align:center;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+  #lvlBtn{display:block;width:100%;margin-top:5px;appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);padding:7px 2px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+  #dollSeg{position:fixed;left:50%;transform:translateX(-50%);bottom:112px;display:none;gap:5px;padding:5px;border-radius:11px;background:var(--panel);border:1px solid var(--line);z-index:6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #dollSeg button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--text);padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+  #dollSeg button.on{background:var(--text);color:var(--ink);border-color:var(--text)}
+  .phone{font-size:13px;color:#d9d4c8;margin-top:12px}
+  @media (min-width:760px){ #map{width:170px} }
+  #loadTrack{width:min(260px,70%);height:3px;margin:14px auto 0;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+  #loadFill{width:4%;height:100%;border-radius:3px;background:#e2632a;transition:width .35s ease}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="map"><canvas id="mapc" width="230" height="204"></canvas><span id="mapLbl">Main level</span><button id="lvlBtn">Go upstairs</button></div>
+<div id="room"><b id="roomName">Exterior</b><span id="roomDim">Concept tour</span></div>
+<div id="brand">Plan Spotlight · Concept tour</div>
+<div id="joy"><i></i></div>
+<div id="hint" style="opacity:0">Drag to look · tap the floor to walk</div>
+<div id="cap"><em id="capDim"></em><h3 class="serif" id="capTitle"></h3><p id="capText"></p></div>
+<div id="dollSeg"><button data-v="0">Main level</button><button data-v="1">Upper level</button><button data-v="ext">Exterior</button></div>
+<div id="dock">
+  <div class="seg"><button id="mWalk" class="on">Walk</button><button id="mDoll">Dollhouse</button><button id="mTour">Guided tour</button></div>
+  <div class="row"><label id="todLabel">Midday</label><input id="tod" type="range" min="0" max="100" value="30" aria-label="Time of day"><button id="styleBtn"><i id="styleName">Modern Farmhouse</i></button></div>
+</div>
+<div class="ov" id="welcome"><div class="card">
+  <div class="eyebrow">Walkable 3D home tour · Concept</div>
+  <h1 class="serif">Your Plan Spotlight, walkable</h1>
+  <div class="spec">Two-story · 3 bedrooms · 2.5 baths · 2-car garage<br>Walk both levels, day or night</div>
+  <button class="btn p" id="goTour" disabled>Start the guided tour</button>
+  <button class="btn s" id="goWalk" disabled>Explore on my own</button>
+  <div id="loadTrack" aria-hidden="true"><div id="loadFill"></div></div>
+  <div id="load" role="status" aria-live="polite">Loading the home…</div>
+  <div class="fine">Concept demonstration modeled from the Madi Built “Plan Spotlight” post of November 16. That plan has no dimensions, so every room is sized to proportion and the sizes shown are estimates. Furnishings, finishes and lighting are illustrative. Not an official Madi Built product; not for construction.</div>
+  <div class="credits">Furniture and decor models from the Khronos glTF Sample Assets: Glam Velvet Sofa, Specular Silk Pouf, Iridescence Lamp and Iridescent Dish with Olives &copy; Wayfair LLC; Sheen Wood Leather Sofa and Diffuse Transmission Plant &copy; Darmstadt Graphics Group (CC BY 4.0); Sheen Chair, Glass Vase Flowers, Teacup, Avocado, Water Bottle and Lantern (CC0). Outdoor panoramas: Poly Haven (CC0).</div>
+</div></div>
+<div class="ov hide" id="endcard"><div class="card">
+  <div class="eyebrow">That’s the plan, start to finish</div>
+  <h1 class="serif">Ready to build it?</h1>
+  <div class="spec">Walk it again at your own pace, or talk with Madi Built about building this plan on one of their lots or yours.</div>
+  <a class="btn p" href="https://www.madibuilt.com" target="_blank" rel="noopener">Visit madibuilt.com</a>
+  <button class="btn s" id="endWalk">Keep exploring</button>
+  <button class="btn s" id="endReplay">Replay the tour</button>
+  <div class="phone">Madi Built · 540-701-5890</div>
+</div></div>
+<noscript><div style="position:fixed;inset:0;display:grid;place-items:center;background:#14110f;color:#eee;font:16px system-ui;padding:24px;text-align:center">This 3D tour needs JavaScript turned on.</div></noscript>
+<script src="js/plan.js"></script>
+<script>
+window.addEventListener("error",e=>{const l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load on this device ("+(e.message||"error")+")."});
+window.addEventListener("unhandledrejection",e=>{const l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load ("+((e.reason&&e.reason.message)||"error")+").";console.error(e.reason)});
+if(!window.WebGLRenderingContext){document.getElementById("load").textContent="This device's browser does not support 3D. Try Chrome or Safari.";}
+</script>
+<script type="module" src="js/tour.js"></script>
+</body>
+</html>
