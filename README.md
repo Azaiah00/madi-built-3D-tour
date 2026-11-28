@@ -35,6 +35,7 @@ or the share preview picture will not show up in Instagram, text or email.
 - Anything in 3D (furniture, colors, tour stops): edit `source/app.mjs`, then run
   `npm install` once and `npm run build`. Netlify also runs the build on every deploy.
 - Test locally: `npm run dev`, then open http://localhost:5173.
+- `npm run build` also stamps a version onto the script links in `index.html` (`js/tour.js?v=...`), so phones load the new code right after each deploy instead of an old cached copy.
 
 ## Notes
 

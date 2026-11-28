@@ -28,7 +28,14 @@
   [headers.values]
     Content-Type = "model/gltf-binary"
 
+# Scripts are linked as js/tour.js?v=<hash>, so a new deploy always gets a new
+# address. Browsers still re-check with the server each time so nothing goes stale.
 [[headers]]
   for = "/js/*"
   [headers.values]
-    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

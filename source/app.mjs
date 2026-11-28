@@ -932,7 +932,7 @@ function setDollView(v){dollView=v;GRP[1].visible=v!==0;ceil0.visible=v!==0;roof
 function allVisible(){GRP[1].visible=true;ceil0.visible=true;roofGroup.visible=true;VU.uAmbAdd.value.setScalar(0);shadowDirty=true;}
 function setMode(m){if(m===mode&&m!=='tour')return;const prev=mode;mode=m;
   ['mWalk','mDoll','mTour'].forEach(id=>$(id).classList.remove('on'));$({walk:'mWalk',doll:'mDoll',tour:'mTour'}[m]).classList.add('on');
-  hideCap();{const sh=(m==='walk'&&isTouch)?'block':'none';$('joy').style.display=sh;$('joyL').style.display=sh;}if(m!=='walk'&&document.pointerLockElement)document.exitPointerLock();{const w=m==='walk'?'':'none';$('helpBtn').style.display=w;if(!isTouch)$('lockBtn').style.display=w;if(m!=='walk')$('help').classList.add('gone');}$('hint').style.opacity=0;
+  hideCap();{const sh=(m==='walk'&&HAS_TOUCH)?'block':'none';$('joy').style.display=sh;$('joyL').style.display=sh;}if(m!=='walk'&&document.pointerLockElement)document.exitPointerLock();{const w=m==='walk'?'':'none';$('helpBtn').style.display=w;if(!HAS_TOUCH)$('lockBtn').style.display=w;if(m!=='walk')$('help').classList.add('gone');}$('hint').style.opacity=0;
   $('dollSeg').style.display=m==='doll'?'flex':'none';$('map').style.opacity=m==='doll'?0:1;$('map').style.pointerEvents=m==='doll'?'none':'auto';
   if(m==='doll'){setDollView(P.level);startFly(null,1.4);}else{allVisible();if(prev==='doll')startFly(null,1.2);}
   if(m==='tour')startTour();else tour.active=false;invalidate();}
@@ -994,6 +994,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function tapMove(cx,cy){ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const d=ray.ray.direction,o=ray.ray.origin,fy=floorH(P.x,P.y,P.level);
   const hl=Math.hypot(d.x,d.z)||1;let t=d.y<-0.05?(fy-o.y)/d.y:1e9;
   if(t>9||inStair(P.x,P.y))target={x:P.x+d.x/hl*9,y:P.y+d.z/hl*9};else target={x:px(o.x+d.x*t),y:py(o.z+d.z*t)};$('hint').style.opacity=0;invalidate();}
+const HAS_TOUCH=isTouch||(navigator.maxTouchPoints||0)>0||('ontouchstart' in window);
 function stick(el,cb){const k=el.querySelector('i');let id=null;
   function set(e){const r=el.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}
     cb(x,y);k.style.transform=`translate(${x*34}px,${y*34}px)`;el.classList.add('on');invalidate();}
@@ -1001,14 +1002,14 @@ function stick(el,cb){const k=el.querySelector('i');let id=null;
   el.addEventListener('pointermove',e=>{if(e.pointerId===id)set(e);});
   const end=e=>{if(e.pointerId===id){id=null;cb(0,0);k.style.transform='';el.classList.remove('on');}};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
 stick($('joy'),(x,y)=>{joyV={x,y};});
-if(isTouch)document.body.classList.add('touch');
+if(HAS_TOUCH)document.body.classList.add('touch');
 $('helpBtn').onclick=e=>{e.stopPropagation();$('help').classList.toggle('gone');};
 $('helpX').onclick=e=>{e.stopPropagation();$('help').classList.add('gone');};
 $('help').addEventListener('pointerdown',e=>e.stopPropagation());
 stick($('joyL'),(x,y)=>{lookV={x,y};});
 /* desktop: game-style mouse look (pointer lock) */
 const lockBtn=$('lockBtn');
-if(lockBtn){lockBtn.style.display=isTouch?'none':'';lockBtn.onclick=e=>{e.stopPropagation();if(mode!=='walk')setMode('walk');canvas.requestPointerLock&&canvas.requestPointerLock();};}
+if(lockBtn){lockBtn.style.display=HAS_TOUCH?'none':'';lockBtn.onclick=e=>{e.stopPropagation();if(mode!=='walk')setMode('walk');canvas.requestPointerLock&&canvas.requestPointerLock();};}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;document.body.classList.toggle('locked',locked);if(lockBtn)lockBtn.textContent=locked?'Esc to free the mouse':'Mouse look';invalidate();});
 document.addEventListener('mousemove',e=>{if(!locked||mode!=='walk')return;P.yaw-=e.movementX*0.0024;P.pitch=Math.max(-1.1,Math.min(1.1,P.pitch-e.movementY*0.0022));invalidate();});
 /* game controllers: left stick move, right stick look, LB/RB or Y switch floors */
@@ -1055,7 +1056,7 @@ for(const b of document.querySelectorAll('#dollSeg button'))b.onclick=()=>{const
 $('tod').addEventListener('input',e=>setTime(e.target.value/100));
 $('styleBtn').onclick=()=>applyStyle((styleIdx+1)%STYLES.length);
 function begin(m){$('welcome').classList.add('hide');mode='x';if(m==='tour')setMode('tour');else{setMode('walk');startFly(null,1.6);
-  $('hint').textContent=isTouch?'':'W A S D to walk · drag to look · Shift to run';$('help').classList.remove('gone');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,7000);}}
+  $('hint').textContent=HAS_TOUCH?'':'W A S D to walk · drag to look · Shift to run';$('help').classList.remove('gone');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,7000);}}
 $('goTour').onclick=()=>begin('tour');$('goWalk').onclick=()=>begin('walk');
 $('endWalk').onclick=()=>{$('endcard').classList.add('hide');$('labels').style.visibility='';P.level=0;P.x=25.3;P.y=29.6;P.yaw=0;P.h=EYE;setMode('walk');};
 $('endReplay').onclick=()=>{$('endcard').classList.add('hide');$('labels').style.visibility='';setMode('tour');};

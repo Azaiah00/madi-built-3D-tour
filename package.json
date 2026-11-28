@@ -5,7 +5,7 @@
   "description": "Walkable 3D home tour (concept) of the Madi Built Plan Spotlight floor plan",
   "type": "module",
   "scripts": {
-    "build": "esbuild source/app.mjs --bundle --minify --format=esm --target=es2022,safari15,chrome100 --legal-comments=external --outfile=public/js/tour.js",
+    "build": "esbuild source/app.mjs --bundle --minify --format=esm --target=es2022,safari15,chrome100 --legal-comments=external --outfile=public/js/tour.js && node stamp.mjs",
     "dev": "npx serve public -l 5173"
   },
   "devDependencies": {

@@ -35,7 +35,7 @@
     location.replace('https://madibuilt-3d-tour.netlify.app/' + location.search + location.hash);
   }
 </script>
-<link rel="modulepreload" href="js/tour.js">
+<link rel="modulepreload" href="js/tour.js?v=7191030f0d">
 <style>
   :root{--ink:#15171a;--panel:rgba(18,20,23,.78);--line:rgba(255,255,255,.14);--text:#f4f1ea;--mute:#b9b4a8;--accent:#f08a4b;}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -177,12 +177,12 @@
   <div class="phone">Madi Built · 540-701-5890</div>
 </div></div>
 <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;background:#14110f;color:#eee;font:16px system-ui;padding:24px;text-align:center">This 3D tour needs JavaScript turned on.</div></noscript>
-<script src="js/plan.js"></script>
+<script src="js/plan.js?v=29fc38f2ef"></script>
 <script>
 window.addEventListener("error",e=>{const l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load on this device ("+(e.message||"error")+")."});
 window.addEventListener("unhandledrejection",e=>{const l=document.getElementById("load");if(l)l.textContent="Sorry, this tour could not load ("+((e.reason&&e.reason.message)||"error")+").";console.error(e.reason)});
 if(!window.WebGLRenderingContext){document.getElementById("load").textContent="This device's browser does not support 3D. Try Chrome or Safari.";}
 </script>
-<script type="module" src="js/tour.js"></script>
+<script type="module" src="js/tour.js?v=7191030f0d"></script>
 </body>
 </html>
