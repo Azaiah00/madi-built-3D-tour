@@ -22,6 +22,17 @@
 <meta name="twitter:title" content="Walk the Plan Spotlight home in 3D">
 <meta name="twitter:description" content="Walk the Madi Built Plan Spotlight home in 3D: two stories, 3 bedrooms, 2.5 baths and a 2-car garage, day or night, right on your phone.">
 <meta name="twitter:image" content="https://madibuilt-3d-tour.netlify.app/og-cover.jpg">
+<!-- The one official address for this tour. Apps that make link previews use it. -->
+<link rel="canonical" href="https://madibuilt-3d-tour.netlify.app/">
+<script>
+  // Netlify also gives every deploy its own long address, like
+  // "6745ab12--madibuilt-3d-tour.netlify.app". If someone opens one of
+  // those, send them to the main address so everyone sees the live tour.
+  // Localhost is left alone, so "npm run dev" still works.
+  if (location.hostname.endsWith('--madibuilt-3d-tour.netlify.app')) {
+    location.replace('https://madibuilt-3d-tour.netlify.app/' + location.search + location.hash);
+  }
+</script>
 <link rel="modulepreload" href="js/tour.js">
 <style>
   :root{--ink:#15171a;--panel:rgba(18,20,23,.78);--line:rgba(255,255,255,.14);--text:#f4f1ea;--mute:#b9b4a8;--accent:#f08a4b;}
